@@ -13,6 +13,13 @@ int main() {
     DaftarBuku db; DaftarAnggota da; DaftarTransaksi dt;
     inisialisasi(db, 2); inisialisasi(da, 2); inisialisasi(dt, 2);
 
+    // 1-3: Uji Buku & Pembesaran Kapasitas (F1)
+    cek(tambahBuku(db, {"BK-003", "Jaringan", "Ali", 2, 2021, 1, 0}), "01. Tambah buku pertama");
+    cek(tambahBuku(db, {"BK-001", "Algoritma", "Budi", 0, 2023, 2, 0}), "02. Tambah buku kedua");
+    cek(tambahBuku(db, {"BK-002", "Basis Data", "Sari", 1, 2022, 0, 0}) && db.kapasitas == 4, "03. Pembesaran kapasitas buku");
+    cek(!tambahBuku(db, {"BK-001", "Ganda", "X", 0, 2020, 1, 0}), "04. Penolakan kode buku ganda");
+    cek(ubahBuku(db, "BK-001", {"BK-001", "Algoritma Lanjut", "Budi", 0, 2024, 5, 0}), "05. Ubah data buku");
+
     // 1-5: Tambah data buku awal untuk keperluan pengujian
     tambahBuku(db, {"BK-001", "Algoritma C++", "Budi", 0, 2023, 2, 0});
     tambahBuku(db, {"BK-002", "Basis Data", "Sari", 1, 2022, 0, 0}); // Stok 0
@@ -34,6 +41,11 @@ int main() {
     cek(kembalikanBuku(dt, db, da, 2, {11, 11, 2026}) && dt.data[1].denda == 3000, "14. Pengembalian telat 3 hari (denda 3000)");
     cek(totalDendaRekursif(dt.data, dt.n) == 3000, "15. Fungsi totalDendaRekursif akurat");
 
+    // 16-17: Uji Sorting & Binary Search Rekursif (F5, F6)
+    urutkanKode(db);
+    cek(binarySearchKode(db.data, 0, db.n - 1, "BK-002") == 1, "16. Binary search rekursif menemukan indeks");
+    cek(binarySearchKode(db.data, 0, db.n - 1, "BK-999") == -1, "17. Binary search rekursif kode tidak ada");
+    
     // Bebaskan memori dinamis
     bebaskan(db);
     bebaskan(da);
