@@ -4,13 +4,19 @@
 using namespace std;
 
 int lulus = 0, gagal = 0;
-void cek(bool kondisi, const string& nama) {
+void cek(bool kondisi, const string &nama)
+{
     cout << (kondisi ? "[LULUS] " : "[GAGAL] ") << nama << endl;
     kondisi ? lulus++ : gagal++;
 }
-int main() {
-    DaftarBuku db; DaftarAnggota da; DaftarTransaksi dt;
-    inisialisasi(db, 2); inisialisasi(da, 2); inisialisasi(dt, 2);
+int main()
+{
+    DaftarBuku db;
+    DaftarAnggota da;
+    DaftarTransaksi dt;
+    inisialisasi(db, 2);
+    inisialisasi(da, 2);
+    inisialisasi(dt, 2);
 
     // 6-7: Suindri Uji Anggota (F2)
     cek(tambahAnggota(da, {"AG-001", "Suindri", "TI", 0}), "06. Tambah anggota baru");
@@ -23,7 +29,16 @@ int main() {
     cek(pinjamBuku(dt, db, da, "AG-001", "BK-001", {1, 11, 2026}), "11. Pinjam buku ke-3 berhasil");
     cek(!pinjamBuku(dt, db, da, "AG-001", "BK-001", {1, 11, 2026}), "12. Tolak pinjam buku ke-4 (batas maks 3)");
 
-        // 13-15: Suindri Uji Pengembalian, Denda & Rekursif (F4, F8)
+    // 13-15: Suindri Uji Pengembalian, Denda & Rekursif (F4, F8)
     cek(kembalikanBuku(dt, db, da, 1, {5, 11, 2026}) && dt.data[0].denda == 0, "13. Pengembalian tepat waktu (denda 0)");
     cek(kembalikanBuku(dt, db, da, 2, {11, 11, 2026}) && dt.data[1].denda == 3000, "14. Pengembalian telat 3 hari (denda 3000)");
     cek(totalDendaRekursif(dt.data, dt.n) == 3000, "15. Fungsi totalDendaRekursif akurat");
+    // Bebaskan memori dinamis untuk menghindari memory leak
+    bebaskan(db);
+    bebaskan(da);
+    bebaskan(dt);
+
+    cout << "\n"
+         << lulus << " lulus, " << gagal << " gagal\n";
+    return gagal == 0 ? 0 : 1;
+}
