@@ -83,3 +83,72 @@ void tampilBuku(const DaftarBuku& d) {
              << setw(6) << d.data[i].stok << endl;
     }
 }
+//M4: Pencarian & Pengurutan (F5 & F6)
+static string toLowerStr(string s) {
+    for (char& c : s) c = tolower(static_cast<unsigned char>(c));
+    return s;
+}
+
+void cariJudul(const DaftarBuku& d, const string& kata) {
+    string key = toLowerStr(kata);
+    bool ketemu = false;
+    for (int i = 0; i < d.n; i++) {
+        if (toLowerStr(d.data[i].judul).find(key) != string::npos) {
+            cout << d.data[i].kode << " - " << d.data[i].judul << " (Stok: " << d.data[i].stok << ")\n";
+            ketemu = true;
+        }
+    }
+    if (!ketemu) cout << "Buku tidak ditemukan.\n";
+}
+
+// Selection Sort manual berdasarkan kode (F6)
+void urutkanKode(DaftarBuku& d) {
+    for (int i = 0; i < d.n - 1; i++) {
+        int minIdx = i;
+        for (int j = i + 1; j < d.n; j++) {
+            if (d.data[j].kode < d.data[minIdx].kode) minIdx = j;
+        }
+        if (minIdx != i) {
+            Buku temp = d.data[i];
+            d.data[i] = d.data[minIdx];
+            d.data[minIdx] = temp;
+        }
+    }
+}
+
+void urutkanJudul(DaftarBuku& d) {
+    for (int i = 0; i < d.n - 1; i++) {
+        int minIdx = i;
+        for (int j = i + 1; j < d.n; j++) {
+            if (toLowerStr(d.data[j].judul) < toLowerStr(d.data[minIdx].judul)) minIdx = j;
+        }
+        if (minIdx != i) {
+            Buku temp = d.data[i];
+            d.data[i] = d.data[minIdx];
+            d.data[minIdx] = temp;
+        }
+    }
+}
+
+void urutkanPopuler(DaftarBuku& d) {
+    for (int i = 0; i < d.n - 1; i++) {
+        int maxIdx = i;
+        for (int j = i + 1; j < d.n; j++) {
+            if (d.data[j].totalDipinjam > d.data[maxIdx].totalDipinjam) maxIdx = j;
+        }
+        if (maxIdx != i) {
+            Buku temp = d.data[i];
+            d.data[i] = d.data[maxIdx];
+            d.data[maxIdx] = temp;
+        }
+    }
+}
+
+// Binary Search Rekursif (F5)
+int binarySearchKode(const Buku arr[], int kiri, int kanan, const string& kode) {
+    if (kiri > kanan) return -1;
+    int tengah = kiri + (kanan - kiri) / 2;
+    if (arr[tengah].kode == kode) return tengah;
+    if (arr[tengah].kode > kode) return binarySearchKode(arr, kiri, tengah - 1, kode);
+    return binarySearchKode(arr, tengah + 1, kanan, kode);
+}
