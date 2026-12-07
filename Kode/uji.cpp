@@ -23,7 +23,7 @@ int main() {
     cek(pinjamBuku(dt, db, da, "AG-001", "BK-001", {1, 11, 2026}), "11. Pinjam buku ke-3 berhasil");
     cek(!pinjamBuku(dt, db, da, "AG-001", "BK-001", {1, 11, 2026}), "12. Tolak pinjam buku ke-4 (batas maks 3)");
 
-        // 13-14: Suindri Uji Pengembalian, Denda & Rekursif (F4, F8)
+        // 13-15: Suindri Uji Pengembalian, Denda & Rekursif (F4, F8)
     cek(kembalikanBuku(dt, db, da, 1, {5, 11, 2026}) && dt.data[0].denda == 0, "13. Pengembalian tepat waktu (denda 0)");
     cek(kembalikanBuku(dt, db, da, 2, {11, 11, 2026}) && dt.data[1].denda == 3000, "14. Pengembalian telat 3 hari (denda 3000)");
     cek(totalDendaRekursif(dt.data, dt.n) == 3000, "15. Fungsi totalDendaRekursif akurat");
