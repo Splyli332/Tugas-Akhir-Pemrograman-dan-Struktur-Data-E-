@@ -36,7 +36,7 @@ Buku* cariKode(DaftarBuku& d, const string& kode) {
 }
 
 bool tambahBuku(DaftarBuku& d, const Buku& b) {
-    if (cariKode(d, b.kode) != nullptr) return false; // Tolak kode ganda
+    if (cariKode(d, b.kode) != nullptr) return false;
     if (d.n == d.kapasitas) {
         perbesarKapasitas(d);
     }
@@ -55,7 +55,14 @@ bool ubahBuku(DaftarBuku& d, const string& kode, const Buku& dataBaru) {
     return true;
 }
 
-bool hapusBuku(DaftarBuku& d, const string& kode) {
+bool hapusBuku(DaftarBuku& d, const DaftarTransaksi& t, const string& kode) {
+    // Aturan bisnis: Buku yang masih dipinjam tidak boleh dihapus
+    for (int i = 0; i < t.n; i++) {
+        if (t.data[i].kodeBuku == kode && !t.data[i].selesai) {
+            return false;
+        }
+    }
+
     int idx = -1;
     for (int i = 0; i < d.n; i++) {
         if (d.data[i].kode == kode) {
@@ -83,7 +90,7 @@ void tampilBuku(const DaftarBuku& d) {
              << setw(6) << d.data[i].stok << endl;
     }
 }
-//M4: Pencarian & Pengurutan (F5 & F6)
+
 static string toLowerStr(string s) {
     for (char& c : s) c = tolower(static_cast<unsigned char>(c));
     return s;
@@ -151,4 +158,84 @@ int binarySearchKode(const Buku arr[], int kiri, int kanan, const string& kode) 
     if (arr[tengah].kode == kode) return tengah;
     if (arr[tengah].kode > kode) return binarySearchKode(arr, kiri, tengah - 1, kode);
     return binarySearchKode(arr, tengah + 1, kanan, kode);
+}
+
+// ---- Fitur Tambahan B: Merge Sort Rekursif & Perbandingan ----
+static void gabungKode(Buku arr[], int kiri, int tengah, int kanan, long long& perbandingan) {
+    int n1 = tengah - kiri + 1;
+    int n2 = kanan - tengah;
+
+    Buku* L = new Buku[n1];
+    Buku* R = new Buku[n2];
+
+    for (int i = 0; i < n1; i++) L[i] = arr[kiri + i];
+    for (int j = 0; j < n2; j++) R[j] = arr[tengah + 1 + j];
+
+    int i = 0, j = 0, k = kiri;
+    while (i < n1 && j < n2) {
+        perbandingan++;
+        if (L[i].kode <= R[j].kode) {
+            arr[k++] = L[i++];
+        } else {
+            arr[k++] = R[j++];
+        }
+    }
+    while (i < n1) arr[k++] = L[i++];
+    while (j < n2) arr[k++] = R[j++];
+
+    delete[] L;
+    delete[] R;
+}
+
+void mergeSortKodeRekursif(Buku arr[], int kiri, int kanan, long long& perbandingan) {
+    if (kiri >= kanan) return;
+    int tengah = kiri + (kanan - kiri) / 2;
+    mergeSortKodeRekursif(arr, kiri, tengah, perbandingan);
+    mergeSortKodeRekursif(arr, tengah + 1, kanan, perbandingan);
+    gabungKode(arr, kiri, tengah, kanan, perbandingan);
+}
+
+void selectionSortKodeHitung(Buku arr[], int n, long long& perbandingan) {
+    perbandingan = 0;
+    for (int i = 0; i < n - 1; i++) {
+        int minIdx = i;
+        for (int j = i + 1; j < n; j++) {
+            perbandingan++;
+            if (arr[j].kode < arr[minIdx].kode) {
+                minIdx = j;
+            }
+        }
+        if (minIdx != i) {
+            Buku temp = arr[i];
+            arr[i] = arr[minIdx];
+            arr[minIdx] = temp;
+        }
+    }
+}
+
+void bandingkanSorting(const DaftarBuku& d) {
+    if (d.n <= 1) {
+        cout << "Minimal diperlukan 2 data buku untuk membandingkan algoritma.\n";
+        return;
+    }
+
+    Buku* salinanSel = new Buku[d.n];
+    Buku* salinanMerge = new Buku[d.n];
+    for (int i = 0; i < d.n; i++) {
+        salinanSel[i] = d.data[i];
+        salinanMerge[i] = d.data[i];
+    }
+
+    long long compSelection = 0;
+    long long compMerge = 0;
+
+    selectionSortKodeHitung(salinanSel, d.n, compSelection);
+    mergeSortKodeRekursif(salinanMerge, 0, d.n - 1, compMerge);
+
+    cout << "\n=== PERBANDINGAN ALGORITMA PENGURUTAN (" << d.n << " Data Buku) ===\n";
+    cout << "1. Selection Sort (Iteratif O(n^2)) : " << compSelection << " perbandingan\n";
+    cout << "2. Merge Sort (Rekursif O(n log n)) : " << compMerge << " perbandingan\n";
+
+    delete[] salinanSel;
+    delete[] salinanMerge;
 }

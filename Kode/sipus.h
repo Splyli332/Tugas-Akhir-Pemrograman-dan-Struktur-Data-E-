@@ -1,4 +1,3 @@
-// sipus.h - definisi tipe data dan prototipe fungsi
 #ifndef SIPUS_H
 #define SIPUS_H
 
@@ -62,7 +61,7 @@ void inisialisasi(DaftarBuku& d, int kapasitasAwal);
 void bebaskan(DaftarBuku& d);
 bool tambahBuku(DaftarBuku& d, const Buku& b);
 bool ubahBuku(DaftarBuku& d, const string& kode, const Buku& dataBaru);
-bool hapusBuku(DaftarBuku& d, const string& kode);
+bool hapusBuku(DaftarBuku& d, const DaftarTransaksi& t, const string& kode);
 void tampilBuku(const DaftarBuku& d);
 Buku* cariKode(DaftarBuku& d, const string& kode);
 void cariJudul(const DaftarBuku& d, const string& kata);
@@ -70,6 +69,11 @@ void urutkanKode(DaftarBuku& d);
 void urutkanJudul(DaftarBuku& d);
 void urutkanPopuler(DaftarBuku& d);
 int  binarySearchKode(const Buku arr[], int kiri, int kanan, const string& kode);
+
+// Fitur Tambahan B: Merge Sort Rekursif & Perbandingan Algoritma
+void mergeSortKodeRekursif(Buku arr[], int kiri, int kanan, long long& perbandingan);
+void selectionSortKodeHitung(Buku arr[], int n, long long& perbandingan);
+void bandingkanSorting(const DaftarBuku& d);
 
 // ---- Modul Anggota (Patricia) ----
 void inisialisasi(DaftarAnggota& d, int kapasitasAwal);
@@ -91,5 +95,15 @@ int  totalDendaRekursif(const Transaksi arr[], int n);
 void riwayatAnggotaRekursif(const Transaksi arr[], int n, const string& idAg);
 void isiRekap(const DaftarTransaksi& t, const DaftarBuku& b, int rekap[][JML_BULAN]);
 void tampilRekap(const int rekap[][JML_BULAN], const string namaKategori[]);
+
+// ---- Fitur Tambahan A: Penyimpanan Berkas (<fstream>) ----
+bool simpanSemuaData(const DaftarBuku& b, const DaftarAnggota& a, const DaftarTransaksi& t,
+                     const string& fileBuku = "buku.txt",
+                     const string& fileAnggota = "anggota.txt",
+                     const string& fileTransaksi = "transaksi.txt");
+bool muatSemuaData(DaftarBuku& b, DaftarAnggota& a, DaftarTransaksi& t,
+                   const string& fileBuku = "buku.txt",
+                   const string& fileAnggota = "anggota.txt",
+                   const string& fileTransaksi = "transaksi.txt");
 
 #endif
