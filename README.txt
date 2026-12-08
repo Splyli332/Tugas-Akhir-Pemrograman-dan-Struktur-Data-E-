@@ -29,3 +29,19 @@ Pengujian memori (AddressSanitizer):
 
 Fitur tambahan: (A) penyimpanan berkas <fstream>, (B) merge sort rekursif + perbandingan jumlah perbandingan dengan selection sort.
 Catatan: hapusBuku menerima parameter tambahan DaftarTransaksi (const) agar aturan "buku yang masih dipinjam tidak boleh dihapus" dapat diperiksa.
+
+
+----------- Pengujian Asan dari WSL Untuk AddressSanitizer-----------
+masuk ke wsl dari vscode :
+wsl
+
+pasang compiler : 
+sudo apt update && sudo apt install -y g++ valgrind
+
+jalankan perintah asan :
+g++ -std=c++17 -Wall -Wextra -g -fsanitize=address,undefined -o uji_asan uji.cpp buku.cpp anggota.cpp transaksi.cpp penyimpanan.cpp
+./uji_asan
+
+asan untuk program utama : 
+g++ -std=c++17 -Wall -Wextra -g -fsanitize=address,undefined -o sipus_asan main.cpp buku.cpp anggota.cpp transaksi.cpp penyimpanan.cpp
+./sipus_asan
