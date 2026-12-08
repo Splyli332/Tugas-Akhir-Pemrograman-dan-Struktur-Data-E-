@@ -35,7 +35,30 @@ Buku* cariKode(DaftarBuku& d, const string& kode) {
     return nullptr;
 }
 
+const Buku* cariKode(const DaftarBuku& d, const string& kode) {
+    for (int i = 0; i < d.n; i++) {
+        if (d.data[i].kode == kode) return &d.data[i];
+    }
+    return nullptr;
+}
+
+// Format kode buku: "BK-" diikuti tepat 3 digit
+bool kodeBukuValid(const string& kode) {
+    if (kode.size() != 6 || kode.compare(0, 3, "BK-") != 0) return false;
+    for (int i = 3; i < 6; i++) {
+        if (kode[i] < '0' || kode[i] > '9') return false;
+    }
+    return true;
+}
+
+static bool dataBukuValid(const Buku& b) {
+    return !b.judul.empty() && !b.penulis.empty() &&
+           b.kategori >= 0 && b.kategori < JML_KATEGORI &&
+           b.tahun > 0 && b.stok >= 0;
+}
+
 bool tambahBuku(DaftarBuku& d, const Buku& b) {
+    if (!kodeBukuValid(b.kode) || !dataBukuValid(b)) return false;
     if (cariKode(d, b.kode) != nullptr) return false;
     if (d.n == d.kapasitas) {
         perbesarKapasitas(d);
@@ -47,6 +70,7 @@ bool tambahBuku(DaftarBuku& d, const Buku& b) {
 bool ubahBuku(DaftarBuku& d, const string& kode, const Buku& dataBaru) {
     Buku* target = cariKode(d, kode);
     if (!target) return false;
+    if (!dataBukuValid(dataBaru)) return false;
     target->judul = dataBaru.judul;
     target->penulis = dataBaru.penulis;
     target->kategori = dataBaru.kategori;

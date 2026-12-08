@@ -28,9 +28,31 @@ static void perbesarKapasitas(DaftarTransaksi& d) {
     d.kapasitas = kapBaru;
 }
 
-// Konversi tanggal sederhana ke jumlah hari absolut (asumsi 1 bulan = 30 hari, 1 tahun = 365 hari untuk simulasi standar)
+static bool tahunKabisat(int y) {
+    return (y % 4 == 0 && y % 100 != 0) || y % 400 == 0;
+}
+
+static int hariDalamBulan(int bulan, int tahun) {
+    static const int h[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    return (bulan == 2 && tahunKabisat(tahun)) ? 29 : h[bulan - 1];
+}
+
+// Validasi tanggal kalender Gregorian (termasuk tahun kabisat)
+bool tanggalValid(const Tanggal& t) {
+    if (t.tahun < 1900 || t.tahun > 2100) return false;
+    if (t.bulan < 1 || t.bulan > 12) return false;
+    return t.hari >= 1 && t.hari <= hariDalamBulan(t.bulan, t.tahun);
+}
+
+// Konversi tanggal ke nomor hari absolut menurut kalender sebenarnya
+// (algoritma days-from-civil), sehingga selisih lintas bulan/tahun akurat.
 static long toHari(const Tanggal& t) {
-    return t.tahun * 365L + t.bulan * 30L + t.hari;
+    long y = t.tahun - (t.bulan <= 2 ? 1 : 0);
+    long era = (y >= 0 ? y : y - 399) / 400;
+    long yoe = y - era * 400;
+    long doy = (153L * (t.bulan + (t.bulan > 2 ? -3 : 9)) + 2) / 5 + t.hari - 1;
+    long doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    return era * 146097 + doe - 719468;
 }
 
 int selisihHari(const Tanggal& awal, const Tanggal& akhir) {
@@ -38,18 +60,35 @@ int selisihHari(const Tanggal& awal, const Tanggal& akhir) {
     return (diff > 0) ? static_cast<int>(diff) : 0;
 }
 
+Tanggal tambahHari(const Tanggal& t, int jumlah) {
+    Tanggal r = t;
+    for (int i = 0; i < jumlah; i++) {
+        r.hari++;
+        if (r.hari > hariDalamBulan(r.bulan, r.tahun)) {
+            r.hari = 1;
+            r.bulan++;
+            if (r.bulan > 12) { r.bulan = 1; r.tahun++; }
+        }
+    }
+    return r;
+}
+
+// Menambah satu transaksi; kapasitas membesar otomatis bila penuh
+bool tambahTransaksi(DaftarTransaksi& d, const Transaksi& tr) {
+    if (d.n == d.kapasitas) perbesarKapasitas(d);
+    d.data[d.n++] = tr;
+    return true;
+}
+
 bool pinjamBuku(DaftarTransaksi& t, DaftarBuku& b, DaftarAnggota& a,
                 const string& idAg, const string& kodeBk, const Tanggal& tgl) {
     Anggota* ag = cariAnggota(a, idAg);
     Buku* bk = cariKode(b, kodeBk);
 
+    if (!tanggalValid(tgl)) return false;            // Tanggal tidak valid
     if (!ag || !bk) return false;                    // Anggota/buku tidak ada
     if (bk->stok <= 0) return false;                 // Stok habis
     if (ag->sedangPinjam >= MAKS_PINJAM) return false; // Batas maks 3 buku
-
-    if (t.n == t.kapasitas) {
-        perbesarKapasitas(t);
-    }
 
     Transaksi tr;
     tr.nomor = t.n + 1;
@@ -60,7 +99,7 @@ bool pinjamBuku(DaftarTransaksi& t, DaftarBuku& b, DaftarAnggota& a,
     tr.selesai = false;
     tr.denda = 0;
 
-    t.data[t.n++] = tr;
+    tambahTransaksi(t, tr);
     bk->stok--;
     bk->totalDipinjam++;
     ag->sedangPinjam++;
@@ -72,6 +111,8 @@ bool kembalikanBuku(DaftarTransaksi& t, DaftarBuku& b, DaftarAnggota& a,
                     int nomor, const Tanggal& tgl) {
     for (int i = 0; i < t.n; i++) {
         if (t.data[i].nomor == nomor && !t.data[i].selesai) {
+            if (!tanggalValid(tgl)) return false;
+            if (toHari(tgl) < toHari(t.data[i].tglPinjam)) return false; // kembali sebelum pinjam
             t.data[i].tglKembali = tgl;
             t.data[i].selesai = true;
 

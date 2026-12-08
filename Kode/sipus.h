@@ -64,6 +64,8 @@ bool ubahBuku(DaftarBuku& d, const string& kode, const Buku& dataBaru);
 bool hapusBuku(DaftarBuku& d, const DaftarTransaksi& t, const string& kode);
 void tampilBuku(const DaftarBuku& d);
 Buku* cariKode(DaftarBuku& d, const string& kode);
+const Buku* cariKode(const DaftarBuku& d, const string& kode);   // versi baca-saja (const)
+bool kodeBukuValid(const string& kode);                          // format BK-xxx
 void cariJudul(const DaftarBuku& d, const string& kata);
 void urutkanKode(DaftarBuku& d);
 void urutkanJudul(DaftarBuku& d);
@@ -82,6 +84,8 @@ bool tambahAnggota(DaftarAnggota& d, const Anggota& a);
 bool ubahAnggota(DaftarAnggota& d, const string& id, const Anggota& dataBaru);
 void tampilAnggota(const DaftarAnggota& d);
 Anggota* cariAnggota(DaftarAnggota& d, const string& id);
+const Anggota* cariAnggota(const DaftarAnggota& d, const string& id); // versi baca-saja (const)
+bool idAnggotaValid(const string& id);                                // format AG-xxx
 
 // ---- Modul Transaksi & Laporan (Patricia) ----
 void inisialisasi(DaftarTransaksi& d, int kapasitasAwal);
@@ -90,6 +94,9 @@ bool pinjamBuku(DaftarTransaksi& t, DaftarBuku& b, DaftarAnggota& a,
                 const string& idAg, const string& kodeBk, const Tanggal& tgl);
 bool kembalikanBuku(DaftarTransaksi& t, DaftarBuku& b, DaftarAnggota& a,
                     int nomor, const Tanggal& tgl);
+bool tambahTransaksi(DaftarTransaksi& d, const Transaksi& tr);
+bool tanggalValid(const Tanggal& t);
+Tanggal tambahHari(const Tanggal& t, int jumlah);
 int  selisihHari(const Tanggal& awal, const Tanggal& akhir);
 int  totalDendaRekursif(const Transaksi arr[], int n);
 void riwayatAnggotaRekursif(const Transaksi arr[], int n, const string& idAg);
