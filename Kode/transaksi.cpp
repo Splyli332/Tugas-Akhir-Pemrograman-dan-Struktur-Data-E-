@@ -116,7 +116,6 @@ void isiRekap(const DaftarTransaksi& t, const DaftarBuku& b, int rekap[][JML_BUL
     for (int i = 0; i < t.n; i++) {
         int bulanIdx = t.data[i].tglPinjam.bulan - 1;
         if (bulanIdx >= 0 && bulanIdx < JML_BULAN) {
-            // Cari kategori buku
             int kat = -1;
             for (int k = 0; k < b.n; k++) {
                 if (b.data[k].kode == t.data[i].kodeBuku) {
